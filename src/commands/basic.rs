@@ -8,11 +8,11 @@ use twilight_model::application::interaction::application_command::{
 };
 use twilight_model::application::interaction::{Interaction, InteractionContextType};
 use twilight_model::guild::Permissions;
+use twilight_util::builder::InteractionResponseDataBuilder;
 use twilight_util::builder::command::{CommandBuilder, StringBuilder, SubCommandBuilder};
 use twilight_util::builder::embed::{
     EmbedAuthorBuilder, EmbedBuilder, EmbedFieldBuilder, EmbedFooterBuilder,
 };
-use twilight_util::builder::InteractionResponseDataBuilder;
 
 use super::{create_response, defer_ephemeral, update_response_content};
 use crate::bot::Context;
@@ -109,20 +109,26 @@ pub async fn settings(
     command: &CommandData,
 ) -> Result<(), Error> {
     let filter = match command.options.as_slice() {
-        [CommandDataOption {
-            value: CommandOptionValue::SubCommand(commands),
-            ..
-        }] => match commands.as_slice() {
-            [CommandDataOption {
-                value: CommandOptionValue::Focused(value, _),
+        [
+            CommandDataOption {
+                value: CommandOptionValue::SubCommand(commands),
                 ..
-            }] => {
+            },
+        ] => match commands.as_slice() {
+            [
+                CommandDataOption {
+                    value: CommandOptionValue::Focused(value, _),
+                    ..
+                },
+            ] => {
                 return autocomplete_games(ctx, interaction, value).await;
             }
-            [CommandDataOption {
-                value: CommandOptionValue::String(s),
-                ..
-            }] => s.into_filter(),
+            [
+                CommandDataOption {
+                    value: CommandOptionValue::String(s),
+                    ..
+                },
+            ] => s.into_filter(),
             _ => unreachable!(),
         },
 

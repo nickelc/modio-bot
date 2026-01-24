@@ -6,7 +6,7 @@ use tokio::time::{self, Instant};
 use tracing::error;
 
 use crate::bot::Context;
-use crate::db::autocomplete::{replace_games, Game};
+use crate::db::autocomplete::{Game, replace_games};
 use crate::db::types::{ApiAccessOptions, GameId};
 use crate::error::Error;
 

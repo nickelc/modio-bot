@@ -2,7 +2,7 @@ use diesel::prelude::*;
 use tokio::task::block_in_place;
 
 use super::types::{GameId, GuildId};
-use super::{schema, DbPool, Result};
+use super::{DbPool, Result, schema};
 
 #[derive(Clone)]
 pub struct Settings {

@@ -3,11 +3,11 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Display, Write};
 
 use futures_util::stream::FuturesUnordered;
+use modio::Client as Modio;
 use modio::request::filter::prelude::*;
 use modio::types::games::{ApiAccessOptions, Game};
 use modio::types::mods::Mod;
 use modio::util::{DataFromRequest, Paginate};
-use modio::Client as Modio;
 use tokio_stream::StreamExt;
 use twilight_model::application::command::{Command, CommandType};
 use twilight_model::application::interaction::application_command::{
@@ -22,109 +22,116 @@ use twilight_util::builder::command::{
 use twilight_util::builder::embed::{EmbedBuilder, EmbedFieldBuilder};
 
 use super::{
-    autocomplete_games, create_response, defer_ephemeral, search_game, update_response_content,
-    update_response_from_content, AutocompleteExt, EphemeralMessage, InteractionExt, SubCommandExt,
+    AutocompleteExt, EphemeralMessage, InteractionExt, SubCommandExt, autocomplete_games,
+    create_response, defer_ephemeral, search_game, update_response_content,
+    update_response_from_content,
 };
 use crate::bot::Context;
 use crate::db::types::{ChannelId, GameId, ModId, RoleId};
 use crate::db::{Events, Subscription, Tags};
 use crate::error::Error;
-use crate::util::text::ContentBuilder;
 use crate::util::IntoFilter;
+use crate::util::text::ContentBuilder;
 
 pub fn commands() -> Vec<Command> {
-    vec![CommandBuilder::new(
-        "subs",
-        "Manage subscriptions in the current channel to mod updates of a game.",
-        CommandType::ChatInput,
-    )
-    .option(SubCommandBuilder::new(
-        "overview",
-        "Show an overview of the current setup of this server.",
-    ))
-    .option(SubCommandBuilder::new("list", "List subscriptions"))
-    .option(
-        SubCommandBuilder::new(
-            "add",
-            "Subscribe the current channel to mod update of a game.",
+    vec![
+        CommandBuilder::new(
+            "subs",
+            "Manage subscriptions in the current channel to mod updates of a game.",
+            CommandType::ChatInput,
+        )
+        .option(SubCommandBuilder::new(
+            "overview",
+            "Show an overview of the current setup of this server.",
+        ))
+        .option(SubCommandBuilder::new("list", "List subscriptions"))
+        .option(
+            SubCommandBuilder::new(
+                "add",
+                "Subscribe the current channel to mod update of a game.",
+            )
+            .option(
+                StringBuilder::new("game", "ID or search")
+                    .required(true)
+                    .autocomplete(true),
+            )
+            .option(StringBuilder::new("tags", "Comma-separated list of tags"))
+            .option(
+                IntegerBuilder::new("type", "Type of the mod updates.").choices([
+                    ("New mods", i64::from(Events::NEW.bits())),
+                    ("Updated mods", i64::from(Events::UPD.bits())),
+                    ("All", i64::from(Events::ALL.bits())),
+                ]),
+            )
+            .option(RoleBuilder::new("role", "@role to be notified."))
+            .option(BooleanBuilder::new("explicit", "Allow explicit content")),
         )
         .option(
-            StringBuilder::new("game", "ID or search")
-                .required(true)
-                .autocomplete(true),
-        )
-        .option(StringBuilder::new("tags", "Comma-separated list of tags"))
-        .option(
-            IntegerBuilder::new("type", "Type of the mod updates.").choices([
-                ("New mods", i64::from(Events::NEW.bits())),
-                ("Updated mods", i64::from(Events::UPD.bits())),
-                ("All", i64::from(Events::ALL.bits())),
-            ]),
-        )
-        .option(RoleBuilder::new("role", "@role to be notified."))
-        .option(BooleanBuilder::new("explicit", "Allow explicit content")),
-    )
-    .option(
-        SubCommandBuilder::new(
-            "rm",
-            "Unsubscribe the current channel from mod update of a game.",
+            SubCommandBuilder::new(
+                "rm",
+                "Unsubscribe the current channel from mod update of a game.",
+            )
+            .option(
+                StringBuilder::new("game", "ID or search")
+                    .required(true)
+                    .autocomplete(true),
+            )
+            .option(StringBuilder::new("tags", "Comma-separated list of tags"))
+            .option(
+                IntegerBuilder::new("type", "Type of the mod updates.").choices([
+                    ("New mods", i64::from(Events::NEW.bits())),
+                    ("Updated mods", i64::from(Events::UPD.bits())),
+                    ("All", i64::from(Events::ALL.bits())),
+                ]),
+            ),
         )
         .option(
-            StringBuilder::new("game", "ID or search")
-                .required(true)
-                .autocomplete(true),
+            SubCommandGroupBuilder::new("mods", "Mute update notifications for a mod.")
+                .subcommands([
+                    SubCommandBuilder::new("muted", "List muted mods"),
+                    SubCommandBuilder::new("mute", "Mute update notifications for a mod.")
+                        .option(
+                            StringBuilder::new("game", "ID or search")
+                                .required(true)
+                                .autocomplete(true),
+                        )
+                        .option(StringBuilder::new("mod", "ID or search").required(true)),
+                    SubCommandBuilder::new("unmute", "Unmute update notifications for a mod.")
+                        .option(
+                            StringBuilder::new("game", "ID or search")
+                                .required(true)
+                                .autocomplete(true),
+                        )
+                        .option(StringBuilder::new("mod", "ID or search").required(true)),
+                ]),
         )
-        .option(StringBuilder::new("tags", "Comma-separated list of tags"))
         .option(
-            IntegerBuilder::new("type", "Type of the mod updates.").choices([
-                ("New mods", i64::from(Events::NEW.bits())),
-                ("Updated mods", i64::from(Events::UPD.bits())),
-                ("All", i64::from(Events::ALL.bits())),
-            ]),
-        ),
-    )
-    .option(
-        SubCommandGroupBuilder::new("mods", "Mute update notifications for a mod.").subcommands([
-            SubCommandBuilder::new("muted", "List muted mods"),
-            SubCommandBuilder::new("mute", "Mute update notifications for a mod.")
-                .option(
-                    StringBuilder::new("game", "ID or search")
-                        .required(true)
-                        .autocomplete(true),
-                )
-                .option(StringBuilder::new("mod", "ID or search").required(true)),
-            SubCommandBuilder::new("unmute", "Unmute update notifications for a mod.")
-                .option(
-                    StringBuilder::new("game", "ID or search")
-                        .required(true)
-                        .autocomplete(true),
-                )
-                .option(StringBuilder::new("mod", "ID or search").required(true)),
-        ]),
-    )
-    .option(
-        SubCommandGroupBuilder::new("users", "Mute update notifications for mods of a user.")
-            .subcommands([
-                SubCommandBuilder::new("muted", "List muted user"),
-                SubCommandBuilder::new("mute", "Mute update notifications for mods of a user.")
+            SubCommandGroupBuilder::new("users", "Mute update notifications for mods of a user.")
+                .subcommands([
+                    SubCommandBuilder::new("muted", "List muted user"),
+                    SubCommandBuilder::new("mute", "Mute update notifications for mods of a user.")
+                        .option(
+                            StringBuilder::new("game", "ID or search")
+                                .required(true)
+                                .autocomplete(true),
+                        )
+                        .option(StringBuilder::new("name", "username").required(true)),
+                    SubCommandBuilder::new(
+                        "unmute",
+                        "Unmute update notifications for mods of a user.",
+                    )
                     .option(
                         StringBuilder::new("game", "ID or search")
                             .required(true)
                             .autocomplete(true),
                     )
                     .option(StringBuilder::new("name", "username").required(true)),
-                SubCommandBuilder::new("unmute", "Unmute update notifications for mods of a user.")
-                    .option(
-                        StringBuilder::new("game", "ID or search")
-                            .required(true)
-                            .autocomplete(true),
-                    )
-                    .option(StringBuilder::new("name", "username").required(true)),
-            ]),
-    )
-    .contexts([InteractionContextType::Guild])
-    .default_member_permissions(Permissions::MANAGE_CHANNELS)
-    .build()]
+                ]),
+        )
+        .contexts([InteractionContextType::Guild])
+        .default_member_permissions(Permissions::MANAGE_CHANNELS)
+        .build(),
+    ]
 }
 
 pub async fn handle_command(

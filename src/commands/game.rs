@@ -8,19 +8,19 @@ use twilight_model::application::interaction::application_command::{
     CommandData, CommandDataOption, CommandOptionValue,
 };
 use twilight_model::application::interaction::{Interaction, InteractionContextType};
-use twilight_model::channel::message::embed::EmbedField;
 use twilight_model::channel::message::Embed;
+use twilight_model::channel::message::embed::EmbedField;
 use twilight_util::builder::command::{CommandBuilder, StringBuilder};
 use twilight_util::builder::embed::{EmbedBuilder, ImageSource};
 
 use super::{
-    autocomplete_games, create_response, defer_response, update_response_content,
-    update_response_from_content, AutocompleteExt, EphemeralMessage, InteractionExt,
+    AutocompleteExt, EphemeralMessage, InteractionExt, autocomplete_games, create_response,
+    defer_response, update_response_content, update_response_from_content,
 };
 use crate::bot::Context;
 use crate::error::Error;
-use crate::util::text::ContentBuilder;
 use crate::util::IntoFilter;
+use crate::util::text::ContentBuilder;
 
 pub fn commands() -> Vec<Command> {
     vec![
@@ -47,10 +47,12 @@ pub async fn games(
     }
 
     let filter = match command.options.as_slice() {
-        [CommandDataOption {
-            value: CommandOptionValue::String(s),
-            ..
-        }] => s.into_filter(),
+        [
+            CommandDataOption {
+                value: CommandOptionValue::String(s),
+                ..
+            },
+        ] => s.into_filter(),
         _ => Filter::default(),
     };
 

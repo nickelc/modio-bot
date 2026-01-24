@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use dotenv::dotenv;
 use futures_util::future;
 use tokio::sync::watch;
-use tracing_subscriber::filter::LevelFilter;
 use tracing_subscriber::EnvFilter;
+use tracing_subscriber::filter::LevelFilter;
 use twilight_gateway::{CloseFrame, Event, Shard, StreamExt as _};
 
 mod bot;

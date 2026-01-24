@@ -7,7 +7,7 @@ mod events;
 mod tags;
 
 use super::types::{ChannelId, GameId, GuildId, ModId, RoleId};
-use super::{schema, DbPool, Result};
+use super::{DbPool, Result, schema};
 
 pub type ExcludedMods = HashSet<ModId>;
 pub type ExcludedUsers = HashSet<String>;

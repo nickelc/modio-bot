@@ -1,5 +1,5 @@
-use std::collections::btree_set::IntoIter;
 use std::collections::BTreeSet;
+use std::collections::btree_set::IntoIter;
 use std::fmt;
 use std::ops::Deref;
 

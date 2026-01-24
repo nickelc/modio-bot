@@ -3,7 +3,7 @@ use diesel::sql_types::Text;
 use tokio::task::block_in_place;
 
 use super::types::{ApiAccessOptions, GameId};
-use super::{schema, DbPool, Result};
+use super::{DbPool, Result, schema};
 
 #[derive(Debug, Insertable)]
 #[diesel(table_name = schema::games)]

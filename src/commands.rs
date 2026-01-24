@@ -4,17 +4,17 @@ use twilight_http::client::InteractionClient;
 use twilight_model::application::command::{
     Command, CommandOptionChoice, CommandOptionChoiceValue,
 };
+use twilight_model::application::interaction::Interaction;
 use twilight_model::application::interaction::application_command::{
     CommandData, CommandDataOption, CommandOptionValue,
 };
 use twilight_model::application::interaction::message_component::MessageComponentInteractionData;
-use twilight_model::application::interaction::Interaction;
 use twilight_model::channel::message::MessageFlags;
 use twilight_model::http::interaction::{
     InteractionResponse, InteractionResponseData, InteractionResponseType,
 };
-use twilight_util::builder::embed::EmbedBuilder;
 use twilight_util::builder::InteractionResponseDataBuilder;
+use twilight_util::builder::embed::EmbedBuilder;
 
 use crate::bot::Context;
 use crate::db::autocomplete::{games_by_name, games_by_name_id};
@@ -161,7 +161,7 @@ fn find_autocomplete_option(opts: &[CommandDataOption]) -> Option<(&str, &str)> 
     for opt in opts {
         match &opt.value {
             CommandOptionValue::SubCommand(opts) | CommandOptionValue::SubCommandGroup(opts) => {
-                return find_autocomplete_option(opts)
+                return find_autocomplete_option(opts);
             }
             CommandOptionValue::Focused(value, _) => return Some((&opt.name, value)),
             _ => {}

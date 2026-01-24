@@ -4,7 +4,7 @@ use diesel::prelude::*;
 use diesel::r2d2::{ConnectionManager, Pool, PoolError};
 use diesel::result::Error as QueryError;
 use diesel_migrations::{
-    embed_migrations, EmbeddedMigrations, HarnessWithOutput, MigrationHarness,
+    EmbeddedMigrations, HarnessWithOutput, MigrationHarness, embed_migrations,
 };
 use tokio::task::block_in_place;
 

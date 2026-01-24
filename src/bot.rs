@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use modio::Client as Modio;
 use twilight_cache_inmemory::{InMemoryCache, ResourceType};
-use twilight_gateway::{create_recommended, ConfigBuilder, EventTypeFlags, Intents, Shard};
-use twilight_http::client::InteractionClient;
+use twilight_gateway::{ConfigBuilder, EventTypeFlags, Intents, Shard, create_recommended};
 use twilight_http::Client;
+use twilight_http::client::InteractionClient;
 use twilight_model::application::interaction::InteractionData;
 use twilight_model::gateway::event::Event;
 use twilight_model::gateway::payload::outgoing::update_presence::UpdatePresencePayload;

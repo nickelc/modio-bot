@@ -74,8 +74,8 @@ mod server {
     use prometheus::{Encoder, TextEncoder};
     use tokio::net::TcpListener;
 
-    use crate::config::MetricsConfig;
     use crate::Metrics;
+    use crate::config::MetricsConfig;
 
     type Body = Full<Bytes>;
     type Request = hyper::Request<Incoming>;

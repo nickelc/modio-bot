@@ -21,8 +21,8 @@ use twilight_util::builder::embed::{
 
 use crate::bot::Context;
 use crate::commands::mods::create_fields;
-use crate::db::types::{ChannelId, ModId};
 use crate::db::Subscription;
+use crate::db::types::{ChannelId, ModId};
 use crate::error::Error;
 use crate::util::text::mention::Mention;
 use crate::util::{self, text};
@@ -278,7 +278,10 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                                 }
                             }
                             if !explicit && m.maturity_option.contains(MaturityOption::EXPLICIT) {
-                                debug!("mod ignored based on maturiy options #{channel}: {evt} for {:?}", m.name);
+                                debug!(
+                                    "mod ignored based on maturiy options #{channel}: {evt} for {:?}",
+                                    m.name
+                                );
                                 continue;
                             }
                             if let Some(role) = role {

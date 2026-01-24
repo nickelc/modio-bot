@@ -23,12 +23,12 @@ use twilight_util::builder::embed::{
 };
 
 use super::{
-    autocomplete_games, create_response, defer_component_response, defer_response, search_game,
-    update_response_content, AutocompleteExt, EphemeralMessage, InteractionExt,
+    AutocompleteExt, EphemeralMessage, InteractionExt, autocomplete_games, create_response,
+    defer_component_response, defer_response, search_game, update_response_content,
 };
 use crate::bot::Context;
 use crate::error::Error;
-use crate::util::{format_timestamp, Page};
+use crate::util::{Page, format_timestamp};
 
 pub fn commands() -> Vec<Command> {
     vec![
@@ -232,10 +232,12 @@ pub async fn popular(
     defer_response(ctx, interaction).await?;
 
     let game_id = match command.options.as_slice() {
-        [CommandDataOption {
-            value: CommandOptionValue::String(s),
-            ..
-        }] => {
+        [
+            CommandDataOption {
+                value: CommandOptionValue::String(s),
+                ..
+            },
+        ] => {
             let game = search_game(ctx, s).await?;
             if game.is_none() {
                 let content = "Game not found.";

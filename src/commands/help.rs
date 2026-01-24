@@ -1,8 +1,8 @@
 use twilight_model::application::command::{Command, CommandType};
+use twilight_model::application::interaction::Interaction;
 use twilight_model::application::interaction::application_command::{
     CommandData, CommandOptionValue,
 };
-use twilight_model::application::interaction::Interaction;
 use twilight_util::builder::command::{CommandBuilder, StringBuilder};
 use twilight_util::builder::embed::EmbedBuilder;
 
@@ -53,34 +53,36 @@ const HELP_SUBS_USERS_UNMUTE: (&str, &str) = (
 );
 
 pub fn commands() -> Vec<Command> {
-    vec![CommandBuilder::new(
-        "help",
-        "Show help info and commands",
-        CommandType::ChatInput,
-    )
-    .option(
-        StringBuilder::new("command", "Command to get help for.")
-            .required(true)
-            .choices([
-                ("about", "about"),
-                ("game", "game"),
-                ("games", "games"),
-                ("mods", "mods"),
-                ("popular", "popular"),
-                ("settings default-game", "settings default-game"),
-                ("subs overview", "subs overview"),
-                ("subs list", "subs list"),
-                ("subs add", "subs add"),
-                ("subs rm", "subs rm"),
-                ("subs mods muted", "subs mods muted"),
-                ("subs mods mute", "subs mods mute"),
-                ("subs mods unmute", "subs mods unmute"),
-                ("subs users muted", "subs users muted"),
-                ("subs users mute", "subs users mute"),
-                ("subs users unmute", "subs users unmute"),
-            ]),
-    )
-    .build()]
+    vec![
+        CommandBuilder::new(
+            "help",
+            "Show help info and commands",
+            CommandType::ChatInput,
+        )
+        .option(
+            StringBuilder::new("command", "Command to get help for.")
+                .required(true)
+                .choices([
+                    ("about", "about"),
+                    ("game", "game"),
+                    ("games", "games"),
+                    ("mods", "mods"),
+                    ("popular", "popular"),
+                    ("settings default-game", "settings default-game"),
+                    ("subs overview", "subs overview"),
+                    ("subs list", "subs list"),
+                    ("subs add", "subs add"),
+                    ("subs rm", "subs rm"),
+                    ("subs mods muted", "subs mods muted"),
+                    ("subs mods mute", "subs mods mute"),
+                    ("subs mods unmute", "subs mods unmute"),
+                    ("subs users muted", "subs users muted"),
+                    ("subs users mute", "subs users mute"),
+                    ("subs users unmute", "subs users unmute"),
+                ]),
+        )
+        .build(),
+    ]
 }
 
 pub async fn help(

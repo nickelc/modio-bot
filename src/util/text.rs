@@ -65,7 +65,7 @@ impl fmt::Write for ContentBuilder {
 pub mod mention {
     use std::fmt;
 
-    use twilight_model::id::{marker::RoleMarker, Id};
+    use twilight_model::id::{Id, marker::RoleMarker};
 
     use crate::db::types::RoleId;
 
@@ -92,7 +92,7 @@ pub mod mention {
 
 pub fn strip_html_tags<S: AsRef<str>>(input: S) -> String {
     use html5ever::tendril::TendrilSink;
-    use html5ever::{parse_document, ParseOpts};
+    use html5ever::{ParseOpts, parse_document};
     use sink::TextOnly;
 
     parse_document(TextOnly::default(), ParseOpts::default()).one(input.as_ref())
@@ -233,7 +233,7 @@ mod sink {
 mod tests {
     use std::fmt::Write;
 
-    use super::{strip_html_tags, ContentBuilder};
+    use super::{ContentBuilder, strip_html_tags};
 
     #[test]
     fn content_builder() {

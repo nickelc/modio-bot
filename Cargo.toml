@@ -7,7 +7,7 @@ repository = "https://github.com/nickelc/modio-bot"
 license = "MIT OR Apache-2.0"
 authors = ["Constantin Nickel <constantin.nickel@gmail.com>"]
 keywords = ["modio", "discord", "bot"]
-edition = "2021"
+edition = "2024"
 rust-version = "1.89.0"
 include = ["src/**/*.rs", "src/**/*.md", "LICENSE-*", "README.md", "build.rs", "migrations"]
 

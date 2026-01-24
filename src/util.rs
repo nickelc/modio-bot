@@ -1,8 +1,8 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use modio::Client;
 use modio::request::filter::Filter;
 use modio::types::List;
-use modio::Client;
 use tokio_stream::{self as stream, StreamExt};
 use twilight_http::api_error::ApiError;
 use twilight_http::error::ErrorType;
@@ -149,9 +149,9 @@ pub fn current_timestamp() -> u64 {
 }
 
 pub fn format_timestamp(seconds: i64) -> String {
+    use time::OffsetDateTime;
     use time::format_description::FormatItem;
     use time::macros::format_description;
-    use time::OffsetDateTime;
 
     const FMT: &[FormatItem<'_>] = format_description!("[year]-[month]-[day] [hour]:[minute]");
 

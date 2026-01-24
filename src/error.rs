@@ -1,9 +1,9 @@
 use std::fmt;
 use std::io::Error as IoError;
 
+use modio::Error as ModioError;
 use modio::response::BodyError;
 use modio::util::{DataError, PaginateError};
-use modio::Error as ModioError;
 use pico_args::Error as ArgsError;
 use prometheus::Error as PrometheusError;
 use toml::de::Error as TomlError;
