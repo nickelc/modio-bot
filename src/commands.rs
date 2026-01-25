@@ -66,10 +66,10 @@ pub async fn handle_component(
     interaction: &Interaction,
     component: &MessageComponentInteractionData,
 ) {
-    if component.custom_id.starts_with("mods:") {
-        if let Err(e) = mods::list_component(ctx, interaction, component).await {
-            tracing::error!("{e}");
-        }
+    if component.custom_id.starts_with("mods:")
+        && let Err(e) = mods::list_component(ctx, interaction, component).await
+    {
+        tracing::error!("{e}");
     }
 }
 

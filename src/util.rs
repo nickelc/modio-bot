@@ -155,10 +155,10 @@ pub fn format_timestamp(seconds: i64) -> String {
 
     const FMT: &[FormatItem<'_>] = format_description!("[year]-[month]-[day] [hour]:[minute]");
 
-    if let Ok(v) = OffsetDateTime::from_unix_timestamp(seconds) {
-        if let Ok(s) = v.format(&FMT) {
-            return s;
-        }
+    if let Ok(v) = OffsetDateTime::from_unix_timestamp(seconds)
+        && let Ok(s) = v.format(&FMT)
+    {
+        return s;
     }
     String::new()
 }

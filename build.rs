@@ -22,10 +22,10 @@ fn main() -> Result<(), Error> {
         repo_path.join("HEAD").display()
     );
 
-    if let Ok(resolved) = head.resolve() {
-        if let Some(name) = resolved.name() {
-            println!("cargo:rerun-if-changed={}", repo_path.join(name).display());
-        }
+    if let Ok(resolved) = head.resolve()
+        && let Some(name) = resolved.name()
+    {
+        println!("cargo:rerun-if-changed={}", repo_path.join(name).display());
     }
     Ok(())
 }

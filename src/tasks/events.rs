@@ -140,10 +140,10 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                                 "skipping polling: can't retrieve game (id={game_id}): {e}"
                             );
 
-                            if e.status().map(|s| s.as_u16()) == Some(404) {
-                                if let Err(e) = subscriptions.cleanup_unknown_games(&[game_id]) {
-                                    error!("{e}");
-                                }
+                            if e.status().map(|s| s.as_u16()) == Some(404)
+                                && let Err(e) = subscriptions.cleanup_unknown_games(&[game_id])
+                            {
+                                error!("{e}");
                             }
 
                             return Ok(());
@@ -245,22 +245,21 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                                 debug!("event ignored #{channel}: {evt} for {:?}", m.name);
                                 continue;
                             }
-                            if let Some(users) = excluded_users.get(&(game_id, *channel)) {
-                                if users.contains(&m.submitted_by.username)
-                                    || users.contains(&m.submitted_by.name_id)
-                                {
-                                    debug!(
-                                        "user ignored #{channel}: {evt} for {:?}/{:?}",
-                                        m.submitted_by.name_id, m.name,
-                                    );
-                                    continue;
-                                }
+                            if let Some(users) = excluded_users.get(&(game_id, *channel))
+                                && (users.contains(&m.submitted_by.username)
+                                    || users.contains(&m.submitted_by.name_id))
+                            {
+                                debug!(
+                                    "user ignored #{channel}: {evt} for {:?}/{:?}",
+                                    m.submitted_by.name_id, m.name,
+                                );
+                                continue;
                             }
-                            if let Some(mods) = excluded_mods.get(&(game_id, *channel)) {
-                                if mods.contains(&ModId(m.id)) {
-                                    debug!("mod ignored #{channel}: {evt} for {:?}", m.name);
-                                    continue;
-                                }
+                            if let Some(mods) = excluded_mods.get(&(game_id, *channel))
+                                && mods.contains(&ModId(m.id))
+                            {
+                                debug!("mod ignored #{channel}: {evt} for {:?}", m.name);
+                                continue;
                             }
                             if !tags.is_empty() {
                                 let mod_tags = m.tags.iter().map(|t| t.name.as_str()).collect();
