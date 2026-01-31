@@ -71,12 +71,12 @@ pub mod mention {
 
     pub struct Display<T>(T);
 
-    pub trait Mention<T> {
-        fn mention(&self) -> Display<T>;
+    pub trait Mention {
+        fn mention(&self) -> impl fmt::Display;
     }
 
-    impl Mention<Id<RoleMarker>> for RoleId {
-        fn mention(&self) -> Display<Id<RoleMarker>> {
+    impl Mention for RoleId {
+        fn mention(&self) -> impl fmt::Display {
             Display(self.0)
         }
     }
