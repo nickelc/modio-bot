@@ -16,7 +16,7 @@ bitflags = "2.10.0"
 bytesize = "2.3.1"
 csv = "1.4.0"
 dashmap = "6.1.0"
-dotenv = "0.15.0"
+dotenvy = "0.15.7"
 futures-util = { version = "0.3.31", default-features = false, features = ["alloc"] }
 pico-args = "0.5.0"
 prometheus = { version = "0.14.0", default-features = false }

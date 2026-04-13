@@ -9,7 +9,7 @@
 use std::convert::Infallible;
 use std::path::PathBuf;
 
-use dotenv::dotenv;
+use dotenvy::dotenv;
 use futures_util::future;
 use tokio::sync::watch;
 use tracing_subscriber::EnvFilter;
