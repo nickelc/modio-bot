@@ -56,7 +56,7 @@ default-features = false
 features = ["rustls-native-roots"]
 
 [build-dependencies]
-git2 = { version = "0.20.3", default-features = false }
+git2 = { version = "0.21.0", default-features = false }
 
 [features]
 sqlite-bundled = ["libsqlite3-sys/bundled"]

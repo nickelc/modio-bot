@@ -23,7 +23,7 @@ fn main() -> Result<(), Error> {
     );
 
     if let Ok(resolved) = head.resolve()
-        && let Some(name) = resolved.name()
+        && let Ok(name) = resolved.name()
     {
         println!("cargo:rerun-if-changed={}", repo_path.join(name).display());
     }
