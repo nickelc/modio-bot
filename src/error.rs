@@ -39,7 +39,6 @@ pub enum DatabaseErrorInner {
 
 #[derive(Debug)]
 pub enum TwilightError {
-    Start(twilight_gateway::error::StartRecommendedError),
     Http(Box<twilight_http::Error>),
     Deserialization(twilight_http::response::DeserializeBodyError),
 }
@@ -52,7 +51,6 @@ impl fmt::Display for Error {
             Error::Io(e) => write!(fmt, "IO error: {e}"),
             Error::Tokio(TokioError::Join(e)) => e.fmt(fmt),
             Error::Tokio(TokioError::WatchSend(e)) => e.fmt(fmt),
-            Error::Twilight(TwilightError::Start(e)) => e.fmt(fmt),
             Error::Twilight(TwilightError::Http(e)) => e.fmt(fmt),
             Error::Twilight(TwilightError::Deserialization(e)) => e.fmt(fmt),
             Error::Database(DatabaseErrorInner::Init(e)) => e.fmt(fmt),
@@ -140,12 +138,6 @@ impl From<tokio::task::JoinError> for Error {
 impl From<tokio::sync::watch::error::SendError<bool>> for Error {
     fn from(e: tokio::sync::watch::error::SendError<bool>) -> Self {
         Error::Tokio(TokioError::WatchSend(e))
-    }
-}
-
-impl From<twilight_gateway::error::StartRecommendedError> for Error {
-    fn from(e: twilight_gateway::error::StartRecommendedError) -> Self {
-        Error::Twilight(TwilightError::Start(e))
     }
 }
 
