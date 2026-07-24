@@ -17,7 +17,6 @@ use twilight_util::builder::InteractionResponseDataBuilder;
 use twilight_util::builder::embed::EmbedBuilder;
 
 use crate::bot::Context;
-use crate::db::autocomplete::{games_by_name, games_by_name_id};
 use crate::db::types::{ChannelId, GuildId};
 use crate::error::Error;
 
@@ -288,8 +287,8 @@ async fn autocomplete_games(
     value: &str,
 ) -> Result<(), Error> {
     let games = value.strip_prefix('@').map_or_else(
-        || games_by_name(&ctx.pool, value),
-        |value| games_by_name_id(&ctx.pool, value),
+        || ctx.autocompletion.games_by_name(value),
+        |value| ctx.autocompletion.games_by_name_id(value),
     )?;
 
     let choices = games.into_iter().map(|(id, name)| CommandOptionChoice {

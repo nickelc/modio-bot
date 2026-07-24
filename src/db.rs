@@ -17,6 +17,7 @@ mod settings;
 mod subscriptions;
 pub mod types;
 
+pub use autocomplete::Autocompletion;
 pub use settings::Settings;
 pub use subscriptions::{Events, Subscription, Subscriptions, Tags};
 

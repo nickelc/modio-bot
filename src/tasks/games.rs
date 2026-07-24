@@ -6,7 +6,7 @@ use tokio::time::{self, Instant};
 use tracing::error;
 
 use crate::bot::Context;
-use crate::db::autocomplete::{Game, replace_games};
+use crate::db::autocomplete::Game;
 use crate::db::types::{ApiAccessOptions, GameId};
 use crate::error::Error;
 
@@ -19,8 +19,8 @@ pub async fn task(ctx: Context) {
     loop {
         interval.tick().await;
 
-        let pool = ctx.pool.clone();
         let modio = ctx.modio.clone();
+        let autocomplete = ctx.autocompletion.clone();
 
         let task = async move {
             let games = {
@@ -41,7 +41,7 @@ pub async fn task(ctx: Context) {
                 games
             };
 
-            if let Err(e) = replace_games(&pool, &games) {
+            if let Err(e) = autocomplete.replace_games(&games) {
                 error!("{e}");
             }
 

@@ -14,7 +14,7 @@ use twilight_model::oauth::Application;
 use crate::commands;
 use crate::config::Config;
 use crate::db::types::GuildId;
-use crate::db::{DbPool, Settings, Subscriptions};
+use crate::db::{Autocompletion, DbPool, Settings, Subscriptions};
 use crate::error::Error;
 use crate::metrics::Metrics;
 
@@ -31,9 +31,9 @@ pub struct Context {
     pub client: Arc<Client>,
     pub cache: Arc<InMemoryCache>,
     pub modio: Arc<Modio>,
-    pub pool: DbPool,
     pub settings: Settings,
     pub subscriptions: Subscriptions,
+    pub autocompletion: Autocompletion,
     pub metrics: Metrics,
 }
 
@@ -105,9 +105,9 @@ pub async fn initialize(
         client,
         cache: Arc::new(cache),
         modio: Arc::new(modio),
-        pool: pool.clone(),
         settings: Settings { pool: pool.clone() },
-        subscriptions: Subscriptions { pool },
+        subscriptions: Subscriptions { pool: pool.clone() },
+        autocompletion: Autocompletion { pool },
         metrics,
     };
 

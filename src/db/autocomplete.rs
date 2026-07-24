@@ -14,54 +14,61 @@ pub struct Game {
     pub api_access_options: ApiAccessOptions,
 }
 
-pub fn replace_games(pool: &DbPool, records: &[Game]) -> Result<()> {
-    let conn = &mut pool.get()?;
+#[derive(Clone)]
+pub struct Autocompletion {
+    pub pool: DbPool,
+}
 
-    block_in_place(|| {
-        use diesel::result::Error;
+impl Autocompletion {
+    pub fn replace_games(&self, records: &[Game]) -> Result<()> {
+        let conn = &mut self.pool.get()?;
+
+        block_in_place(|| {
+            use diesel::result::Error;
+            use schema::games::dsl::*;
+
+            conn.transaction::<_, Error, _>(|conn| {
+                let ids = records.iter().map(|r| r.id).collect::<Vec<_>>();
+                let filter = games.filter(id.ne_all(ids));
+                let num = diesel::delete(filter).execute(conn)?;
+                if num > 0 {
+                    tracing::info!("Deleted {num} games.");
+                }
+
+                let num = diesel::replace_into(games).values(records).execute(conn)?;
+                tracing::info!("Replaced {num} games.");
+                Ok(())
+            })?;
+
+            Ok(())
+        })
+    }
+
+    pub fn games_by_name(&self, value: &str) -> Result<Vec<(GameId, String)>> {
         use schema::games::dsl::*;
 
-        conn.transaction::<_, Error, _>(|conn| {
-            let ids = records.iter().map(|r| r.id).collect::<Vec<_>>();
-            let filter = games.filter(id.ne_all(ids));
-            let num = diesel::delete(filter).execute(conn)?;
-            if num > 0 {
-                tracing::info!("Deleted {num} games.");
-            }
+        let conn = &mut self.pool.get()?;
 
-            let num = diesel::replace_into(games).values(records).execute(conn)?;
-            tracing::info!("Replaced {num} games.");
-            Ok(())
-        })?;
+        let result = games
+            .select((id, name))
+            .filter(name.like(format!("{value}%")).and(autocomplete.eq(true)))
+            .limit(25)
+            .load(conn)?;
 
-        Ok(())
-    })
-}
+        Ok(result)
+    }
 
-pub fn games_by_name(pool: &DbPool, value: &str) -> Result<Vec<(GameId, String)>> {
-    use schema::games::dsl::*;
+    pub fn games_by_name_id(&self, value: &str) -> Result<Vec<(GameId, String)>> {
+        use schema::games::dsl::*;
 
-    let conn = &mut pool.get()?;
+        let conn = &mut self.pool.get()?;
 
-    let result = games
-        .select((id, name))
-        .filter(name.like(format!("{value}%")).and(autocomplete.eq(true)))
-        .limit(25)
-        .load(conn)?;
+        let result = games
+            .select((id, "@".into_sql::<Text>().concat(name_id)))
+            .filter(name_id.like(format!("{value}%")).and(autocomplete.eq(true)))
+            .limit(25)
+            .load(conn)?;
 
-    Ok(result)
-}
-
-pub fn games_by_name_id(pool: &DbPool, value: &str) -> Result<Vec<(GameId, String)>> {
-    use schema::games::dsl::*;
-
-    let conn = &mut pool.get()?;
-
-    let result = games
-        .select((id, "@".into_sql::<Text>().concat(name_id)))
-        .filter(name_id.like(format!("{value}%")).and(autocomplete.eq(true)))
-        .limit(25)
-        .load(conn)?;
-
-    Ok(result)
+        Ok(result)
+    }
 }
