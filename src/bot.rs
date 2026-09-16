@@ -9,7 +9,8 @@ use twilight_model::application::interaction::InteractionData;
 use twilight_model::gateway::event::Event;
 use twilight_model::gateway::payload::outgoing::update_presence::UpdatePresencePayload;
 use twilight_model::gateway::presence::{ActivityType, MinimalActivity, Status};
-use twilight_model::oauth::Application;
+use twilight_model::id::Id;
+use twilight_model::id::marker::ApplicationMarker;
 
 use crate::commands;
 use crate::config::Config;
@@ -27,7 +28,7 @@ pub const EVENTS: EventTypeFlags = EventTypeFlags::from_bits_retain(
 
 #[derive(Clone)]
 pub struct Context {
-    pub application: Application,
+    pub application_id: Id<ApplicationMarker>,
     pub client: Arc<Client>,
     pub cache: Arc<InMemoryCache>,
     pub modio: Arc<Modio>,
@@ -39,7 +40,7 @@ pub struct Context {
 
 impl Context {
     pub fn interaction(&self) -> InteractionClient<'_> {
-        self.client.interaction(self.application.id)
+        self.client.interaction(self.application_id)
     }
 }
 
@@ -101,7 +102,7 @@ pub async fn initialize(
         .build();
 
     let ctx = Context {
-        application,
+        application_id: application.id,
         client,
         cache: Arc::new(cache),
         modio: Arc::new(modio),
