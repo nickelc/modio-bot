@@ -13,7 +13,6 @@ use twilight_model::id::Id;
 use twilight_model::id::marker::ApplicationMarker;
 
 use crate::commands;
-use crate::config::Config;
 use crate::db::types::GuildId;
 use crate::db::{Autocompletion, DbPool, Settings, Subscriptions};
 use crate::error::Error;
@@ -61,12 +60,12 @@ fn bucket(
 }
 
 pub async fn initialize(
-    config: &Config,
+    token: &str,
     modio: Modio,
     pool: DbPool,
     metrics: Metrics,
 ) -> Result<(Vec<Shard>, Context), Error> {
-    let client = Arc::new(Client::new(config.bot.token.clone()));
+    let client = Arc::new(Client::new(token.to_owned()));
     let application = client.current_user_application().await?.model().await?;
 
     let interaction = client.interaction(application.id);
@@ -85,7 +84,7 @@ pub async fn initialize(
     )
     .expect("required activity is provided");
 
-    let config = ConfigBuilder::new(config.bot.token.clone(), Intents::GUILDS)
+    let config = ConfigBuilder::new(token.to_owned(), Intents::GUILDS)
         .presence(presence)
         .build();
 
