@@ -38,6 +38,30 @@ pub struct Context {
 }
 
 impl Context {
+    pub async fn new(
+        token: &str,
+        modio: Modio,
+        pool: DbPool,
+        metrics: Metrics,
+    ) -> Result<Self, Error> {
+        let cache = InMemoryCache::builder()
+            .resource_types(ResourceType::USER_CURRENT)
+            .build();
+        let client = Client::new(token.to_owned());
+        let application = client.current_user_application().await?.model().await?;
+
+        Ok(Context {
+            application_id: application.id,
+            client: Arc::new(client),
+            cache: Arc::new(cache),
+            modio: Arc::new(modio),
+            settings: Settings { pool: pool.clone() },
+            subscriptions: Subscriptions { pool: pool.clone() },
+            autocompletion: Autocompletion { pool },
+            metrics,
+        })
+    }
+
     pub fn interaction(&self) -> InteractionClient<'_> {
         self.client.interaction(self.application_id)
     }
@@ -59,16 +83,8 @@ fn bucket(
     (start..start + len).map(move |id| ShardId::new(id, shards))
 }
 
-pub async fn initialize(
-    token: &str,
-    modio: Modio,
-    pool: DbPool,
-    metrics: Metrics,
-) -> Result<(Vec<Shard>, Context), Error> {
-    let client = Arc::new(Client::new(token.to_owned()));
-    let application = client.current_user_application().await?.model().await?;
-
-    let interaction = client.interaction(application.id);
+pub async fn initialize(token: &str, context: &Context) -> Result<Vec<Shard>, Error> {
+    let interaction = context.interaction();
     commands::register(&interaction).await?;
 
     let presence = UpdatePresencePayload::new(
@@ -88,7 +104,7 @@ pub async fn initialize(
         .presence(presence)
         .build();
 
-    let info = client.gateway().authed().await?.model().await?;
+    let info = context.client.gateway().authed().await?.model().await?;
 
     tracing::info!("Number of shards: {}", info.shards);
 
@@ -96,22 +112,7 @@ pub async fn initialize(
         .map(|id| Shard::with_config(id, config.clone()))
         .collect();
 
-    let cache = InMemoryCache::builder()
-        .resource_types(ResourceType::USER_CURRENT)
-        .build();
-
-    let ctx = Context {
-        application_id: application.id,
-        client,
-        cache: Arc::new(cache),
-        modio: Arc::new(modio),
-        settings: Settings { pool: pool.clone() },
-        subscriptions: Subscriptions { pool: pool.clone() },
-        autocompletion: Autocompletion { pool },
-        metrics,
-    };
-
-    Ok((shards, ctx))
+    Ok(shards)
 }
 
 pub async fn handle_event(event: Event, context: Context) {

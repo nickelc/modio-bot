@@ -75,8 +75,9 @@ async fn try_main() -> CliResult {
     let pool = init_db(&config.bot.database_url)?;
     let modio = init_modio(&config)?;
 
-    let (shards, context) =
-        bot::initialize(&config.bot.token, modio, pool, metrics.clone()).await?;
+    let context = Context::new(&config.bot.token, modio, pool, metrics.clone()).await?;
+
+    let shards = bot::initialize(&config.bot.token, &context).await?;
 
     if let Some(cmd) = args.subcommand()? {
         match cmd {
