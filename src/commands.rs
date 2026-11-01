@@ -13,8 +13,8 @@ use twilight_model::channel::message::MessageFlags;
 use twilight_model::http::interaction::{
     InteractionResponse, InteractionResponseData, InteractionResponseType,
 };
-use twilight_util::builder::InteractionResponseDataBuilder;
 use twilight_util::builder::embed::EmbedBuilder;
+use twilight_util::builder::interaction_response::{AutocompleteBuilder, ChannelMessageBuilder};
 
 use crate::bot::Context;
 use crate::db::types::{ChannelId, GuildId};
@@ -73,29 +73,25 @@ pub async fn handle_component(
 }
 
 trait EphemeralMessage {
-    fn into_ephemeral(self) -> InteractionResponseData;
+    fn into_ephemeral(self) -> InteractionResponse;
 }
 
 impl EphemeralMessage for &str {
-    fn into_ephemeral(self) -> InteractionResponseData {
-        InteractionResponseDataBuilder::new()
-            .ephemeral(self)
-            .build()
+    fn into_ephemeral(self) -> InteractionResponse {
+        ChannelMessageBuilder::new().ephemeral(self).build()
     }
 }
 
 impl EphemeralMessage for String {
-    fn into_ephemeral(self) -> InteractionResponseData {
-        InteractionResponseDataBuilder::new()
-            .ephemeral(self)
-            .build()
+    fn into_ephemeral(self) -> InteractionResponse {
+        ChannelMessageBuilder::new().ephemeral(self).build()
     }
 }
 
 impl EphemeralMessage for EmbedBuilder {
-    fn into_ephemeral(self) -> InteractionResponseData {
+    fn into_ephemeral(self) -> InteractionResponse {
         let embed = self.build();
-        InteractionResponseDataBuilder::new()
+        ChannelMessageBuilder::new()
             .flags(MessageFlags::EPHEMERAL)
             .embeds([embed])
             .build()
@@ -117,12 +113,12 @@ impl InteractionExt for Interaction {
     }
 }
 
-trait InteractionResponseBuilderExt {
-    fn ephemeral(self, content: impl Into<String>) -> InteractionResponseDataBuilder;
+trait ChannelMessageBuilderExt {
+    fn ephemeral(self, content: impl Into<String>) -> ChannelMessageBuilder;
 }
 
-impl InteractionResponseBuilderExt for InteractionResponseDataBuilder {
-    fn ephemeral(self, content: impl Into<String>) -> InteractionResponseDataBuilder {
+impl ChannelMessageBuilderExt for ChannelMessageBuilder {
+    fn ephemeral(self, content: impl Into<String>) -> ChannelMessageBuilder {
         self.content(content).flags(MessageFlags::EPHEMERAL)
     }
 }
@@ -178,12 +174,8 @@ impl AutocompleteExt for &CommandData {
 async fn create_response(
     ctx: &Context,
     interaction: &Interaction,
-    data: InteractionResponseData,
+    response: InteractionResponse,
 ) -> Result<(), Error> {
-    let response = InteractionResponse {
-        kind: InteractionResponseType::ChannelMessageWithSource,
-        data: Some(data),
-    };
     ctx.interaction()
         .create_response(interaction.id, &interaction.token, &response)
         .await?;
@@ -197,11 +189,10 @@ async fn defer_ephemeral(ctx: &Context, interaction: &Interaction) -> Result<(),
             &interaction.token,
             &InteractionResponse {
                 kind: InteractionResponseType::DeferredChannelMessageWithSource,
-                data: Some(
-                    InteractionResponseDataBuilder::new()
-                        .flags(MessageFlags::EPHEMERAL)
-                        .build(),
-                ),
+                data: Some(InteractionResponseData {
+                    flags: Some(MessageFlags::EPHEMERAL),
+                    ..Default::default()
+                }),
             },
         )
         .await?;
@@ -296,13 +287,8 @@ async fn autocomplete_games(
         name_localizations: None,
         value: CommandOptionChoiceValue::String(id.to_string()),
     });
-    let data = InteractionResponseDataBuilder::new()
-        .choices(choices)
-        .build();
-    let response = InteractionResponse {
-        kind: InteractionResponseType::ApplicationCommandAutocompleteResult,
-        data: Some(data),
-    };
+    let response = AutocompleteBuilder::new(choices).build();
+
     ctx.interaction()
         .create_response(interaction.id, &interaction.token, &response)
         .await?;

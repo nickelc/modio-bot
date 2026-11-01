@@ -8,11 +8,11 @@ use twilight_model::application::interaction::application_command::{
 };
 use twilight_model::application::interaction::{Interaction, InteractionContextType};
 use twilight_model::guild::Permissions;
-use twilight_util::builder::InteractionResponseDataBuilder;
 use twilight_util::builder::command::{CommandBuilder, StringBuilder, SubCommandBuilder};
 use twilight_util::builder::embed::{
     EmbedAuthorBuilder, EmbedBuilder, EmbedFieldBuilder, EmbedFooterBuilder,
 };
+use twilight_util::builder::interaction_response::ChannelMessageBuilder;
 
 use super::{create_response, defer_ephemeral, update_response_content};
 use crate::bot::Context;
@@ -96,9 +96,9 @@ pub async fn about(ctx: &Context, interaction: &Interaction) -> Result<(), Error
         )
         .field(EmbedFieldBuilder::new("Version", version).inline());
 
-    let data = InteractionResponseDataBuilder::new().embeds([embed.build()]);
+    let response = ChannelMessageBuilder::new().embeds([embed.build()]).build();
 
-    create_response(ctx, interaction, data.build()).await?;
+    create_response(ctx, interaction, response).await?;
 
     Ok(())
 }
