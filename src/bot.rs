@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use modio::Client as Modio;
 use twilight_cache_inmemory::{InMemoryCache, ResourceType};
-use twilight_gateway::{ConfigBuilder, EventTypeFlags, Intents, Shard, ShardId};
+use twilight_gateway::{ConfigBuilder, EventTypeFlags, Intents, Shard};
 use twilight_http::Client;
 use twilight_http::client::InteractionClient;
 use twilight_model::application::interaction::InteractionData;
@@ -67,22 +67,6 @@ impl Context {
     }
 }
 
-fn bucket(
-    bucket_id: u16,
-    buckets: u16,
-    shards: u32,
-) -> impl DoubleEndedIterator<Item = ShardId> + ExactSizeIterator {
-    let bucket_id = u32::from(bucket_id);
-    let buckets = u32::from(buckets);
-
-    let (q, r) = (shards / buckets, shards % buckets);
-
-    let len = q + u32::from(bucket_id < r);
-    let start = bucket_id * q + r.min(bucket_id);
-
-    (start..start + len).map(move |id| ShardId::new(id, shards))
-}
-
 pub async fn initialize(token: &str, context: &Context) -> Result<Vec<Shard>, Error> {
     let interaction = context.interaction();
     commands::register(&interaction).await?;
@@ -108,7 +92,7 @@ pub async fn initialize(token: &str, context: &Context) -> Result<Vec<Shard>, Er
 
     tracing::info!("Number of shards: {}", info.shards);
 
-    let shards = bucket(0, 1, info.shards)
+    let shards = twilight_gateway::bucket(0, 1, info.shards)
         .map(|id| Shard::with_config(id, config.clone()))
         .collect();
 
