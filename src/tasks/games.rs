@@ -11,7 +11,7 @@ use crate::db::types::{ApiAccessOptions, GameId};
 use crate::error::Error;
 
 const MIN: Duration = Duration::from_secs(45);
-const INTERVAL_DURATION: Duration = Duration::from_secs(4500);
+const INTERVAL_DURATION: Duration = Duration::from_mins(75);
 
 pub async fn task(ctx: Context) {
     let mut interval = time::interval_at(Instant::now() + MIN, INTERVAL_DURATION);

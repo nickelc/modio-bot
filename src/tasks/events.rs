@@ -27,8 +27,8 @@ use crate::error::Error;
 use crate::util::text::mention::Mention;
 use crate::util::{self, text};
 
-const MIN: Duration = Duration::from_secs(60);
-const INTERVAL_DURATION: Duration = Duration::from_secs(300);
+const MIN: Duration = Duration::from_mins(1);
+const INTERVAL_DURATION: Duration = Duration::from_mins(5);
 const THROTTLE: Duration = Duration::from_millis(30);
 
 #[allow(clippy::too_many_lines)]
