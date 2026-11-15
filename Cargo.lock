@@ -1051,7 +1051,6 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
- "twilight-cache-inmemory",
  "twilight-gateway",
  "twilight-http",
  "twilight-model",
@@ -2124,18 +2123,6 @@ name = "try-lock"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
-
-[[package]]
-name = "twilight-cache-inmemory"
-version = "0.18.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b203de8bb9083d9b54cd88e2fe9558f3fe3c7e382fa52f31edef1930bbfd142"
-dependencies = [
- "bitflags",
- "dashmap",
- "serde",
- "twilight-model",
-]
 
 [[package]]
 name = "twilight-gateway"

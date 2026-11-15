@@ -1,7 +1,6 @@
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use modio::Client as Modio;
-use twilight_cache_inmemory::{InMemoryCache, ResourceType};
 use twilight_gateway::{ConfigBuilder, EventTypeFlags, Intents, Shard};
 use twilight_http::Client;
 use twilight_http::client::InteractionClient;
@@ -11,6 +10,7 @@ use twilight_model::gateway::payload::outgoing::update_presence::UpdatePresenceP
 use twilight_model::gateway::presence::{ActivityType, MinimalActivity, Status};
 use twilight_model::id::Id;
 use twilight_model::id::marker::ApplicationMarker;
+use twilight_model::user::CurrentUser;
 
 use crate::commands;
 use crate::db::types::GuildId;
@@ -29,12 +29,39 @@ pub const EVENTS: EventTypeFlags = EventTypeFlags::from_bits_retain(
 pub struct Context {
     pub application_id: Id<ApplicationMarker>,
     pub client: Arc<Client>,
-    pub cache: Arc<InMemoryCache>,
+    pub cache: Arc<Cache>,
     pub modio: Arc<Modio>,
     pub settings: Settings,
     pub subscriptions: Subscriptions,
     pub autocompletion: Autocompletion,
     pub metrics: Metrics,
+}
+
+#[derive(Debug)]
+pub struct Cache {
+    current_user: Mutex<Option<CurrentUser>>,
+}
+
+impl Cache {
+    fn new() -> Self {
+        Self {
+            current_user: Mutex::new(None),
+        }
+    }
+
+    fn cache_current_user(&self, current_user: CurrentUser) {
+        self.current_user
+            .lock()
+            .expect("current user poisoned")
+            .replace(current_user);
+    }
+
+    pub fn current_user(&self) -> Option<CurrentUser> {
+        self.current_user
+            .lock()
+            .expect("current user poisoned")
+            .clone()
+    }
 }
 
 impl Context {
@@ -44,9 +71,7 @@ impl Context {
         pool: DbPool,
         metrics: Metrics,
     ) -> Result<Self, Error> {
-        let cache = InMemoryCache::builder()
-            .resource_types(ResourceType::USER_CURRENT)
-            .build();
+        let cache = Cache::new();
         let client = Client::new(token.to_owned());
         let application = client.current_user_application().await?.model().await?;
 
@@ -100,10 +125,13 @@ pub async fn initialize(token: &str, context: &Context) -> Result<Vec<Shard>, Er
 }
 
 pub async fn handle_event(event: Event, context: Context) {
-    context.cache.update(&event);
-
     match event {
+        Event::UserUpdate(user_update) => {
+            context.cache.cache_current_user(user_update.0);
+        }
         Event::Ready(ready) => {
+            context.cache.cache_current_user(ready.user);
+
             let guilds = ready
                 .guilds
                 .iter()
