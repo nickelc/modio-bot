@@ -15,7 +15,6 @@ include = ["src/**/*.rs", "src/**/*.md", "LICENSE-*", "README.md", "build.rs", "
 bitflags = "2.13.2"
 bytesize = "2.7.0"
 csv = "1.4.0"
-dashmap = "6.1.0"
 dotenvy = "0.15.7"
 futures-util = { version = "0.3.34", default-features = false, features = ["alloc"] }
 pico-args = "0.5.0"

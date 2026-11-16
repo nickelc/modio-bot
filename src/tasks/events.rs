@@ -1,9 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::future::Future;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
-use dashmap::DashSet;
 use modio::request::filter::prelude::*;
 use modio::request::mods::events::filters::EventType as EventTypeFilter;
 use modio::types::games::{ApiAccessOptions, Game};
@@ -35,7 +34,7 @@ const THROTTLE: Duration = Duration::from_millis(30);
 pub fn task(ctx: Context) -> impl Future<Output = ()> {
     let (sender, mut receiver) = mpsc::channel::<(BTreeSet<ChannelId>, Option<String>, Embed)>(100);
 
-    let unknown_channels = Arc::new(DashSet::new());
+    let unknown_channels = Arc::new(RwLock::new(HashSet::new()));
     let unknown_channels2 = unknown_channels.clone();
     let subscriptions = ctx.subscriptions.clone();
 
@@ -46,7 +45,8 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                 let requests = channels
                     .into_iter()
                     .filter(|id| {
-                        if unknown_channels.contains(id) {
+                        let set = unknown_channels.read().unwrap();
+                        if set.contains(id) {
                             tracing::debug!("channel #{id} ignored: unknown channel");
                             false
                         } else {
@@ -67,7 +67,10 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                 while let Some(fut) = messages.next().await {
                     if let (channel_id, Err(e)) = fut.await {
                         if util::is_unknown_channel_error(e.kind()) {
-                            unknown_channels.insert(channel_id);
+                            {
+                                let mut set = unknown_channels.write().unwrap();
+                                set.insert(channel_id);
+                            }
 
                             if let Err(e) = subscriptions.cleanup_unknown_channels(&[channel_id]) {
                                 error!("{e}");
@@ -95,7 +98,10 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
             interval.tick().await;
 
             // Clear the unknown channels from the previous workload.
-            unknown_channels2.clear();
+            {
+                let mut set = unknown_channels2.write().unwrap();
+                set.clear();
+            }
 
             let filter = DateAdded::gt(tstamp)
                 .and(EventTypeFilter::_in(vec![
@@ -233,9 +239,12 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                             ..
                         } in &subs
                         {
-                            if unknown_channels.contains(channel) {
-                                debug!("event ignored #{channel}: unknown channel");
-                                continue;
+                            {
+                                let set = unknown_channels.read().unwrap();
+                                if set.contains(channel) {
+                                    debug!("event ignored #{channel}: unknown channel");
+                                    continue;
+                                }
                             }
                             if *evt == EventType::MOD_AVAILABLE
                                 && !evts.contains(crate::db::Events::NEW)
