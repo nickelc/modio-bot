@@ -65,11 +65,7 @@ impl fmt::Write for ContentBuilder {
 pub mod mention {
     use std::fmt;
 
-    use twilight_model::id::{Id, marker::RoleMarker};
-
     use crate::db::types::RoleId;
-
-    pub struct Display<T>(T);
 
     pub trait Mention {
         fn mention(&self) -> impl fmt::Display;
@@ -77,15 +73,25 @@ pub mod mention {
 
     impl Mention for RoleId {
         fn mention(&self) -> impl fmt::Display {
-            Display(self.0)
+            fmt::from_fn(|f| {
+                f.write_str("<@&")?;
+                fmt::Display::fmt(&self.0, f)?;
+                f.write_str(">")
+            })
         }
     }
 
-    impl fmt::Display for Display<Id<RoleMarker>> {
-        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-            f.write_str("<@&")?;
-            fmt::Display::fmt(&self.0, f)?;
-            f.write_str(">")
+    #[cfg(test)]
+    mod tests {
+        use twilight_model::id::Id;
+
+        use super::*;
+
+        #[test]
+        fn to_string() {
+            let role = RoleId(Id::new(123));
+
+            assert_eq!("<@&123>", role.mention().to_string());
         }
     }
 }
