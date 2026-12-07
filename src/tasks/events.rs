@@ -104,7 +104,7 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
             }
 
             let filter = DateAdded::gt(tstamp)
-                .and(EventTypeFilter::_in(vec![
+                .and(EventTypeFilter::eq_any(vec![
                     EventType::MODFILE_CHANGED,
                     EventType::MOD_DELETED,
                     EventType::MOD_AVAILABLE,
@@ -198,7 +198,7 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
 
                     // Load the mods for the events
                     let mods = {
-                        let filter = Id::_in(events.keys().collect::<Vec<_>>());
+                        let filter = Id::eq_any(events.keys().collect::<Vec<_>>());
                         let mods = modio.get_mods(*game_id).filter(filter);
                         let mut paged = mods.paged();
 

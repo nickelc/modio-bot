@@ -99,7 +99,7 @@ pub async fn list(
             (Some(name_id), _) => (NameId::eq(name_id), "Mods".into()),
             (_, Ok(id)) => (Id::eq(id), "Mods".into()),
             (_, Err(_)) => (
-                Fulltext::eq(search),
+                Fulltext::contains(search),
                 format!("Mods matching: '{search}'").into(),
             ),
         }
@@ -188,7 +188,7 @@ pub async fn list_component(
 
     let (filter, title): (Filter, Cow<'_, _>) = if let Some(search) = search {
         (
-            Fulltext::eq(search),
+            Fulltext::contains(search),
             format!("Mods matching: '{search}'").into(),
         )
     } else {

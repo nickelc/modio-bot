@@ -179,7 +179,7 @@ async fn overview(ctx: &Context, interaction: &Interaction) -> Result<(), Error>
     game_ids.dedup();
 
     let games = {
-        let filter = Id::_in(game_ids);
+        let filter = Id::eq_any(game_ids);
         let games = ctx.modio.get_games().filter(filter);
         let mut paged = games.paged();
 
@@ -287,7 +287,7 @@ async fn list(ctx: &Context, interaction: &Interaction) -> Result<(), Error> {
     defer_ephemeral(ctx, interaction).await?;
 
     let games = {
-        let filter = Id::_in(subs.iter().map(|sub| sub.game).collect::<Vec<_>>());
+        let filter = Id::eq_any(subs.iter().map(|sub| sub.game).collect::<Vec<_>>());
         let games = ctx.modio.get_games().filter(filter);
         let mut paged = games.paged();
 
@@ -551,7 +551,7 @@ async fn mods_muted(
             let (GameId(game), mods) = excluded.into_iter().next().unwrap();
 
             let mods = {
-                let filter = Id::_in(mods.into_iter().collect::<Vec<_>>());
+                let filter = Id::eq_any(mods.into_iter().collect::<Vec<_>>());
                 let mods = ctx.modio.get_mods(game).filter(filter);
                 let mut paged = mods.paged();
 
@@ -579,7 +579,7 @@ async fn mods_muted(
                         },
                         async {
                             let mods = {
-                                let filter = Id::_in(mods.into_iter().collect::<Vec<_>>());
+                                let filter = Id::eq_any(mods.into_iter().collect::<Vec<_>>());
                                 let mods = ctx.modio.get_mods(game).filter(filter);
                                 let mut paged = mods.paged();
 

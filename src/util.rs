@@ -84,7 +84,7 @@ impl<T: AsRef<str>> IntoFilter for T {
                 Ok(id) => Id::eq(id),
                 Err(_) => value
                     .strip_prefix('@')
-                    .map_or_else(|| Fulltext::eq(value), NameId::eq),
+                    .map_or_else(|| Fulltext::contains(value), NameId::eq),
             }
         }
 
