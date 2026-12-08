@@ -1061,7 +1061,7 @@ dependencies = [
  "prometheus",
  "serde",
  "serde_derive",
- "serde_urlencoded",
+ "serde_html_form",
  "time",
  "tokio",
  "tokio-stream",
@@ -1611,6 +1611,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5cb47bbdfe5aaf62921705c1be39c4bde7da0ac74cb3d64f3038869c7097ae2f"
 dependencies = [
  "form_urlencoded",
+ "indexmap",
  "itoa",
  "serde_core",
  "zmij",
@@ -1647,18 +1648,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
-]
-
-[[package]]
-name = "serde_urlencoded"
-version = "0.7.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd"
-dependencies = [
- "form_urlencoded",
- "itoa",
- "ryu",
- "serde",
 ]
 
 [[package]]

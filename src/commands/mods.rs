@@ -184,7 +184,7 @@ pub async fn list_component(
         offset,
         limit,
         ..
-    } = serde_urlencoded::from_str(custom_id).unwrap();
+    } = serde_html_form::from_str(custom_id).unwrap();
 
     let (filter, title): (Filter, Cow<'_, _>) = if let Some(search) = search {
         (
@@ -324,7 +324,7 @@ fn create_browse_buttons(
     page_count: usize,
 ) -> Component {
     fn create_custom_id(id: &CustomId<'_>) -> String {
-        String::from("mods:") + &serde_urlencoded::to_string(id).unwrap()
+        String::from("mods:") + &serde_html_form::to_string(id).unwrap()
     }
     let custom_id = CustomId {
         button: "prev",
