@@ -13,17 +13,17 @@ include = ["src/**/*.rs", "src/**/*.md", "LICENSE-*", "README.md", "build.rs", "
 
 [dependencies]
 bitflags = "2.13.2"
-bytesize = "2.7.0"
+bytesize = "2.9.0"
 csv = "1.4.0"
 dotenvy = "0.15.7"
 futures-util = { version = "0.3.34", default-features = false, features = ["alloc"] }
 pico-args = "0.5.0"
 prometheus = { version = "0.14.0", default-features = false }
-serde = "1.0.229"
-serde_derive = "1.0.229"
+serde = "1.0.230"
+serde_derive = "1.0.230"
 serde_html_form = { version = "0.4.2", default-features = false, features = ["std", "de"] }
 time = { version = "0.3.55", features = ["formatting", "macros"] }
-tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-stream = "0.1.19"
 toml = "1.2.3"
 tracing = "0.1.44"
@@ -33,7 +33,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "time"] }
 html5ever = "0.40.1"
 
 # metrics
-hyper = { version = "1.13.0", features = ["http1", "server"] }
+hyper = { version = "1.13.1", features = ["http1", "server"] }
 hyper-util = { version = "0.1.21", features = ["tokio"] }
 http-body-util = "0.1.5"
 
