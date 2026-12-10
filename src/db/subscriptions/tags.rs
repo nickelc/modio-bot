@@ -39,6 +39,21 @@ impl Tags {
             .collect()
     }
 
+    pub fn as_string(&self) -> String {
+        let mut it = self.0.iter();
+
+        let mut s = match it.next() {
+            Some(first) => first.to_owned(),
+            None => return String::new(),
+        };
+
+        for tag in it {
+            s.push('\n');
+            s.push_str(tag);
+        }
+        s
+    }
+
     /// Returns a pair of tags, all hidden tags that begin with `*`, and all of the rest.
     pub fn partition(self) -> (Self, Self) {
         self.0.into_iter().partition(|s| s.starts_with('*'))
@@ -47,12 +62,7 @@ impl Tags {
 
 impl fmt::Display for Tags {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let tags = self
-            .0
-            .iter()
-            .map(String::as_str)
-            .collect::<Vec<_>>()
-            .join("\n");
+        let tags = self.as_string();
         fmt::Display::fmt(&tags, f)
     }
 }
@@ -74,7 +84,7 @@ impl FromSql<Text, Sqlite> for Tags {
 
 impl ToSql<Text, Sqlite> for Tags {
     fn to_sql<'b>(&'b self, out: &mut serialize::Output<'b, '_, Sqlite>) -> serialize::Result {
-        out.set_value(self.to_string());
+        out.set_value(self.as_string());
         Ok(serialize::IsNull::No)
     }
 }
@@ -97,5 +107,17 @@ impl IntoIterator for Tags {
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.into_iter()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn as_string() {
+        let tags = Tags::from_iter(["c".into(), "b".into(), "a".into()]);
+
+        assert_eq!("a\nb\nc", tags.as_string());
     }
 }
