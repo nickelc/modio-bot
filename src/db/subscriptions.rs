@@ -361,7 +361,7 @@ impl Subscriptions {
         use diesel::result::Error;
         use schema::subscriptions::dsl::*;
 
-        let pk = (game_id, channel_id, sub_tags.to_string());
+        let pk = (game_id, channel_id, sub_tags);
 
         block_in_place(|| {
             let conn = &mut self.pool.get()?;
