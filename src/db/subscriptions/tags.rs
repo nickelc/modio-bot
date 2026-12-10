@@ -1,6 +1,5 @@
 use std::collections::BTreeSet;
 use std::collections::btree_set::IntoIter;
-use std::fmt;
 use std::ops::Deref;
 
 use diesel::backend::Backend;
@@ -57,13 +56,6 @@ impl Tags {
     /// Returns a pair of tags, all hidden tags that begin with `*`, and all of the rest.
     pub fn partition(self) -> (Self, Self) {
         self.0.into_iter().partition(|s| s.starts_with('*'))
-    }
-}
-
-impl fmt::Display for Tags {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let tags = self.as_string();
-        fmt::Display::fmt(&tags, f)
     }
 }
 
