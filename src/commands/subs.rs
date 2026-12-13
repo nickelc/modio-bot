@@ -28,7 +28,7 @@ use super::{
 };
 use crate::bot::Context;
 use crate::db::types::{ChannelId, GameId, ModId, RoleId};
-use crate::db::{Events, Subscription, Tags};
+use crate::db::{Events, FormattedTag, Subscription, Tags};
 use crate::error::Error;
 use crate::util::IntoFilter;
 use crate::util::text::ContentBuilder;
@@ -207,7 +207,7 @@ async fn overview(ctx: &Context, interaction: &Interaction) -> Result<(), Error>
 
             if !sub.tags.is_empty() {
                 content.push_str(" | Tags: ");
-                push_tags(&mut content, sub.tags.iter());
+                push_tags(&mut content, sub.tags.formatted_tags());
             }
             if !sub.explicit {
                 content.push_str(" :underage:");
@@ -311,7 +311,7 @@ async fn list(ctx: &Context, interaction: &Interaction) -> Result<(), Error> {
 
         if !sub.tags.is_empty() {
             content.push_str(" | Tags: ");
-            push_tags(&mut content, sub.tags.iter());
+            push_tags(&mut content, sub.tags.formatted_tags());
         }
         if !sub.explicit {
             content.push_str(" :underage:");
@@ -391,27 +391,13 @@ async fn subscribe(
     let channel_id = interaction.channel_id().unwrap();
     let guild_id = interaction.guild_id().unwrap();
 
-    let game_tags = game
-        .tag_options
-        .into_iter()
-        .flat_map(|opt| opt.tags)
-        .collect::<Tags>();
+    let game_tags = game.tag_options.into_iter().collect();
+    let sub_tags = tags.map(Tags::from_csv).unwrap_or_default();
 
-    let (hidden, mut sub_tags) = tags
-        .map(|s| Tags::from_csv(s).partition())
-        .unwrap_or_default();
-
-    if !sub_tags.is_subset(&game_tags) {
-        let mut content = format!("Failed to subscribe to '{}'.\n", game.name);
-        content.push_str("Invalid tag(s): ");
-        push_tags(&mut content, sub_tags.difference(&game_tags));
-
-        content.push_str("\nAvailable tags: ");
-        push_tags(&mut content, game_tags.iter());
-
+    if let Err(err) = sub_tags.validate_against(&game_tags) {
+        let content = format!("Failed to subscribe to '{}'.\n{err}", game.name);
         return update_response_content(ctx, interaction, &content).await;
     }
-    sub_tags.extend(hidden);
 
     let explicit = explicit.unwrap_or(true);
 
@@ -478,27 +464,13 @@ async fn unsubscribe(
     let game = game.expect("required option");
     let channel_id = interaction.channel_id().unwrap();
 
-    let game_tags = game
-        .tag_options
-        .into_iter()
-        .flat_map(|opt| opt.tags)
-        .collect::<Tags>();
+    let game_tags = game.tag_options.into_iter().collect();
+    let sub_tags = tags.map(Tags::from_csv).unwrap_or_default();
 
-    let (hidden, mut sub_tags) = tags
-        .map(|s| Tags::from_csv(s).partition())
-        .unwrap_or_default();
-
-    if !sub_tags.is_subset(&game_tags) {
-        let mut content = format!("Failed to unsubscribe from '{}'.\n", game.name);
-        content.push_str("Invalid tag(s): ");
-        push_tags(&mut content, sub_tags.difference(&game_tags));
-
-        content.push_str("\nAvailable tags: ");
-        push_tags(&mut content, game_tags.iter());
-
+    if let Err(err) = sub_tags.validate_against(&game_tags) {
+        let content = format!("Failed to unsubscribe from '{}'.\n{err}", game.name);
         return update_response_content(ctx, interaction, &content).await;
     }
-    sub_tags.extend(hidden);
 
     let game_id = GameId(game.id);
     let ret = ctx
@@ -916,17 +888,20 @@ impl Events {
     }
 }
 
-fn push_tags<'a, I>(s: &mut String, iter: I)
+fn push_tags<'a, I>(s: &mut String, mut iter: I)
 where
-    I: std::iter::Iterator<Item = &'a String>,
+    I: std::iter::Iterator<Item = FormattedTag<'a>>,
 {
-    let mut iter = iter.peekable();
-    while let Some(t) = iter.next() {
+    if let Some(first) = iter.next() {
         s.push('`');
-        s.push_str(t);
+        first.write_to(s);
         s.push('`');
-        if iter.peek().is_some() {
+
+        for tag in iter {
             s.push_str(", ");
+            s.push('`');
+            tag.write_to(s);
+            s.push('`');
         }
     }
 }

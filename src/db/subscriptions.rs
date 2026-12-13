@@ -16,7 +16,7 @@ pub type ExcludedUsersMap = HashMap<(GameId, ChannelId), ExcludedUsers>;
 pub type GroupedSubscriptions = BTreeMap<ChannelId, Vec<Subscription>>;
 
 pub use events::Events;
-pub use tags::Tags;
+pub use tags::{FormattedTag, Tags};
 
 #[derive(Debug, Insertable, Queryable, Selectable)]
 #[diesel(table_name = schema::subscriptions)]

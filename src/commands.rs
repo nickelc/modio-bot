@@ -300,7 +300,13 @@ async fn search_game(ctx: &Context, search: &str) -> Result<Option<Game>, Error>
 
     let filter = search.into_filter().limit(1);
 
-    let games = ctx.modio.get_games().filter(filter).data().await?;
+    let games = ctx
+        .modio
+        .get_games()
+        .show_hidden_tags(true)
+        .filter(filter)
+        .data()
+        .await?;
     let game = games.data.into_iter().next();
     Ok(game)
 }

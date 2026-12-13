@@ -271,12 +271,10 @@ pub fn task(ctx: Context) -> impl Future<Output = ()> {
                                 continue;
                             }
                             if !tags.is_empty() {
-                                let mod_tags = m.tags.iter().map(|t| t.name.as_str()).collect();
+                                let mod_tags =
+                                    m.tags.iter().map(|t| t.name.as_str()).collect::<Vec<_>>();
 
-                                // Hidden tags are saved with a leading `*`
-                                let tags: HashSet<_> =
-                                    tags.iter().map(|t| t.trim_start_matches('*')).collect();
-                                if !tags.is_subset(&mod_tags) {
+                                if !tags.should_notify(&mod_tags) {
                                     debug!(
                                         "mod ignored based on tags #{channel}: {evt} for {:?}",
                                         m.name

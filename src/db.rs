@@ -19,7 +19,7 @@ pub mod types;
 
 pub use autocomplete::Autocompletion;
 pub use settings::Settings;
-pub use subscriptions::{Events, Subscription, Subscriptions, Tags};
+pub use subscriptions::{Events, FormattedTag, Subscription, Subscriptions, Tags};
 
 pub type DbPool = Pool<ConnectionManager<SqliteConnection>>;
 pub type Result<T, E = Error> = std::result::Result<T, E>;
