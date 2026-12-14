@@ -9,7 +9,7 @@ use diesel::sql_types::Text;
 use diesel::sqlite::Sqlite;
 use modio::types::games::TagOption;
 
-#[derive(Debug, Default, PartialEq, AsExpression, FromSqlRow)]
+#[derive(Default, PartialEq, AsExpression, FromSqlRow)]
 #[diesel(sql_type = Text)]
 pub struct Tags(pub BTreeMap<String, TagKind>);
 
@@ -240,6 +240,29 @@ impl Tags {
                 TagKind::Normal | TagKind::Hidden => is_present,
             }
         })
+    }
+}
+
+impl fmt::Debug for Tags {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        struct DebugSet<'a>(&'a Tags);
+        struct DebugTag<'a>(FormattedTag<'a>);
+
+        impl fmt::Debug for DebugSet<'_> {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.debug_set()
+                    .entries(self.0.formatted_tags().map(DebugTag))
+                    .finish()
+            }
+        }
+
+        impl fmt::Debug for DebugTag<'_> {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                fmt::Display::fmt(&self.0, f)
+            }
+        }
+
+        f.debug_tuple("Tags").field(&DebugSet(self)).finish()
     }
 }
 
